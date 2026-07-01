@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Status Report — Portfólio de Projetos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --red:#C00000; --red-dark:#8C0000; --grey:#5B6B66; --ink:#262626;
+    --muted:#8A8A8A; --bg:#F6F5F3; --card:#FFFFFF; --line:#E4E2DD;
+    --ok:#2E7D32; --warn:#B8860B; --crit:#C00000;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--ink);}
+  header.top{
+    background:#fff;border-bottom:1px solid var(--line);padding:16px 32px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:34px;height:34px;
+    background:conic-gradient(from 45deg, var(--red) 0deg 90deg, var(--red-dark) 90deg 180deg, var(--red) 180deg 270deg, var(--red-dark) 270deg 360deg);
+    clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+  }
+  .brand h1{font-size:15px;margin:0;letter-spacing:.4px;color:var(--grey);font-weight:700;}
+  .brand p{margin:0;font-size:12px;color:var(--muted);}
+  .top-meta{display:flex;gap:20px;align-items:center;font-size:12px;color:var(--muted);}
+  #refresh-btn{background:var(--red);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+  #refresh-btn:hover{background:var(--red-dark);}
+
+  nav.tabs{
+    background:#fff;border-bottom:1px solid var(--line);padding:0 24px;
+    display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:10;
+  }
+  nav.tabs button{
+    border:none;background:none;padding:13px 16px;font-size:12.5px;font-weight:700;
+    color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;
+  }
+  nav.tabs button:hover{color:var(--ink);}
+  nav.tabs button.active{color:var(--red);border-bottom-color:var(--red);}
+
+  main{max-width:1180px;margin:0 auto;padding:26px 24px 60px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .hero{
+    background:linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+    border-radius:14px;color:#fff;padding:24px 28px;
+    display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;margin-bottom:22px;
+  }
+  .hero h2{margin:0 0 6px;font-size:21px;}
+  .hero p{margin:0;opacity:.9;font-size:13px;}
+  .hero-stats{display:flex;gap:14px;flex-wrap:wrap;}
+  .hero-stat{background:rgba(255,255,255,.14);border-radius:10px;padding:11px 15px;min-width:108px;}
+  .hero-stat .num{font-size:22px;font-weight:800;line-height:1;}
+  .hero-stat .label{font-size:11px;opacity:.85;margin-top:4px;}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .card h3{
+    margin:0 0 14px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;
+    color:var(--grey);border-bottom:3px solid var(--red);display:inline-block;padding-bottom:6px;
+  }
+  .span-12{grid-column:span 12;} .span-6{grid-column:span 6;}
+  .span-4{grid-column:span 4;} .span-8{grid-column:span 8;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;background:#FAF8F6;color:var(--grey);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:8px 10px;border-bottom:2px solid var(--line);}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tr.clickable{cursor:pointer;}
+  tr.clickable:hover{background:#FAF5F0;}
+
+  .progress-bar{background:#EEEAE5;border-radius:6px;height:8px;overflow:hidden;width:100%;}
+  .progress-fill{background:var(--red);height:100%;border-radius:6px;}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge.ok{background:#E6F4EA;color:var(--ok);}
+  .badge.warn{background:#FCF1DC;color:var(--warn);}
+  .badge.crit{background:#FBE5E5;color:var(--crit);}
+  .badge.neutral{background:#EEEEEE;color:var(--muted);}
+
+  .kpi-card{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .kpi-top{display:flex;justify-content:space-between;align-items:baseline;}
+  .kpi-name{font-size:12.5px;font-weight:700;}
+  .kpi-values{font-size:12px;color:var(--muted);}
+  .kpi-values b{color:var(--ink);}
+
+  .project-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;transition:box-shadow .15s, transform .15s;}
+  .project-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px);}
+  .project-card h4{margin:0 0 8px;font-size:14px;}
+  .project-card .meta-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:10px;}
+
+  #toast{
+    position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;
+    font-size:12.5px;opacity:0;transform:translateY(10px);transition:all .25s ease;pointer-events:none;
+  }
+  #toast.show{opacity:1;transform:translateY(0);}
+  .empty{color:var(--muted);font-size:12.5px;font-style:italic;padding:10px 0;}
+  .config-note{font-size:11.5px;color:var(--muted);background:#FAF8F6;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin-bottom:20px;}
+  .config-note code{background:#EEEAE5;padding:1px 5px;border-radius:4px;}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;}
+    .span-6,.span-4,.span-8{grid-column:span 12;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div>
+      <h1>SÃO CAMILO · HOSPITAL CURA D'ARS</h1>
+      <p>Status Report dinâmico — Portfólio de Projetos</p>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span>Última atualização: <b id="last-update">—</b></span>
+    <button id="refresh-btn" onclick="loadAll()">Atualizar agora</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <div class="config-note">
+    Configuração necessária: substitua os links CSV de cada aba no objeto <code>SHEET_URLS</code> no início do
+    bloco <code>&lt;script&gt;</code> pelos links gerados em
+    <code>Arquivo &gt; Compartilhar &gt; Publicar na Web &gt; CSV</code> (uma vez por aba: Projetos, Cronograma, Indicadores, Riscos, Decisoes, Stakeholders).
+  </div>
+  <div id="views"></div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* ===========================================================
+   1) CONFIGURAÇÃO — cole aqui os links CSV publicados de cada aba
+   =========================================================== */
+const SHEET_URLS = {
+  projetos:       "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1494677846&single=true&output=csv",
+  cronograma:     "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1857009698&single=true&output=csv",
+  indicadores:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=86714581&single=true&output=csv",
+  riscos:         "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=700300813&single=true&output=csv",
+  decisoes:       "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=477964075&single=true&output=csv",
+  pontosAtencao:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1467173484&single=true&output=csv",
+  stakeholders:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=82860151&single=true&output=csv",
+};
+const AUTO_REFRESH_MINUTES = 10;
+
+/* ===========================================================
+   2) DADOS DE EXEMPLO
+   =========================================================== */
+const PROJ_NAMES = Array.from({length:9}, (_,i)=>`Projeto ${i+1}`);
+
+function sampleData(){
+  const projetos = PROJ_NAMES.map((p,i)=>({
+    Projeto:p, Patrocinador:"—", "Líder":"—",
+    "Status Geral": ["Em andamento","Atrasado","Em risco","Concluído"][i%4],
+    "IDP": (0.5 + (i%5)*0.1).toFixed(2),
+    "% Concluído Geral": `${(i*9)%100}%`,
+  }));
+  const cronograma = [];
+  PROJ_NAMES.forEach((p,i)=>{
+    for(let a=1; a<=3; a++){
+      cronograma.push({Projeto:p, Atividade:`Atividade ${a}`, Status:["Não iniciado","Em andamento","Concluído","Atrasado"][(i+a)%4], "% Concluído":`${((i+a)*13)%100}%`});
+    }
+  });
+  const indicadores = PROJ_NAMES.map((p,i)=>({Projeto:p, Indicador:"Indicador principal", Meta:100, "Valor Atual":(i*11)%100, Unidade:"%", Status:["No alvo","Alerta","Crítico"][i%3]}));
+  const riscos = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, Risco:"Risco de engajamento", Severidade:["Baixa","Média","Alta"][i%3], Status:"Aberto"}]));
+  const decisoes = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, "Decisão Solicitada":"Aprovação de orçamento adicional", "Descrição":"Definir aprovação de verba para a próxima etapa.", Solicitante:"—", Decisor:"—", Prazo:"—", Status:["Pendente","Em análise","Aprovada"][i%3]}]));
+  const stakeholders = PROJ_NAMES.flatMap(p=>([
+    {Projeto:p, Nome:"—", Cargo:"Patrocinador", "Área":"—", "Papel no Projeto":"Aprovação estratégica"},
+    {Projeto:p, Nome:"—", Cargo:"Líder", "Área":"—", "Papel no Projeto":"Condução do projeto"},
+  ]));
+  const pontosAtencao = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, "Ponto de Atenção":"Integração entre equipes", "Descrição":"Necessário alinhar multiprofissionais nas etapas iniciais.", Prioridade:["Alta","Média","Baixa"][i%3], Status:["Aberto","Em tratamento","Resolvido"][i%3], Responsável:"—", Prazo:"—"}]));
+  return {projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, stakeholders};
+}
+
+/* ===========================================================
+   3) CARREGAMENTO
+   =========================================================== */
+function isConfigured(url){ return url && !url.startsWith("COLE_AQUI"); }
+
+function fetchCsv(url){
+  return new Promise((resolve) => {
+    Papa.parse(url, { download:true, header:true, skipEmptyLines:true,
+      complete:(res)=>resolve(res.data), error:()=>resolve(null) });
+  });
+}
+
+function statusBadgeClass(status){
+  const s = (status||"").toLowerCase();
+  if(["concluído","ok","no alvo","encerrado"].includes(s)) return "ok";
+  if(["em andamento","alerta","em mitigação","em risco"].includes(s)) return "warn";
+  if(["atrasado","crítico","aberto"].includes(s)) return "crit";
+  return "neutral";
+}
+function pctOf(v){ return parseFloat((v||"0").toString().replace("%",""))||0; }
+function filterBy(rows, projeto){ return (rows||[]).filter(r => (r.Projeto||"").trim() === projeto); }
+
+let DATA = {projetos:[],cronograma:[],indicadores:[],riscos:[],decisoes:[],pontosAtencao:[],stakeholders:[]};
+let charts = {};
+
+async function loadAll(){
+  showToast("Atualizando dados…");
+  const useLive = isConfigured(SHEET_URLS.projetos);
+  if(useLive){
+    const [projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, stakeholders] = await Promise.all([
+      fetchCsv(SHEET_URLS.projetos), fetchCsv(SHEET_URLS.cronograma),
+      fetchCsv(SHEET_URLS.indicadores), fetchCsv(SHEET_URLS.riscos),
+      fetchCsv(SHEET_URLS.decisoes), fetchCsv(SHEET_URLS.pontosAtencao),
+      fetchCsv(SHEET_URLS.stakeholders),
+    ]);
+    DATA = {projetos:projetos||[], cronograma:cronograma||[], indicadores:indicadores||[], riscos:riscos||[], decisoes:decisoes||[], pontosAtencao:pontosAtencao||[], stakeholders:stakeholders||[]};
+  } else {
+    DATA = sampleData();
+  }
+  buildTabs();
+  renderOverview();
+  PROJ_NAMES.forEach(renderProject);
+  document.getElementById("last-update").textContent = new Date().toLocaleString("pt-BR");
+  showToast(useLive ? "Dados atualizados da planilha." : "Exibindo dados de exemplo (configure os links CSV).");
+}
+
+/* ===========================================================
+   4) NAVEGAÇÃO (abas)
+   =========================================================== */
+function buildTabs(){
+  const namesFromData = [...new Set(DATA.projetos.map(p=>p.Projeto).filter(Boolean))];
+  const names = namesFromData.length ? namesFromData : PROJ_NAMES;
+
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  const overviewBtn = document.createElement("button");
+  overviewBtn.textContent = "Visão Geral";
+  overviewBtn.dataset.target = "view-overview";
+  overviewBtn.className = "active";
+  overviewBtn.onclick = () => switchTab("view-overview", overviewBtn);
+  tabsEl.appendChild(overviewBtn);
+
+  names.forEach(name=>{
+    const btn = document.createElement("button");
+    btn.textContent = name;
+    const target = "view-" + name.replace(/\s+/g,"_");
+    btn.dataset.target = target;
+    btn.onclick = () => switchTab(target, btn);
+    tabsEl.appendChild(btn);
+  });
+
+  const viewsEl = document.getElementById("views");
+  if(!document.getElementById("view-overview")){
+    viewsEl.innerHTML = `<div class="view active" id="view-overview"></div>` +
+      names.map(n=>`<div class="view" id="view-${n.replace(/\s+/g,"_")}"></div>`).join("");
+  }
+}
+
+function switchTab(targetId, btn){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(targetId).classList.add("active");
+}
+
+function goToProject(name){
+  const target = "view-" + name.replace(/\s+/g,"_");
+  const btn = [...document.querySelectorAll("nav.tabs button")].find(b=>b.dataset.target===target);
+  if(btn) switchTab(target, btn);
+}
+
+/* ===========================================================
+   5) VISÃO GERAL (one-page de todos os projetos)
+   =========================================================== */
+function renderOverview(){
+  const el = document.getElementById("view-overview");
+  const projetos = DATA.projetos;
+  const totalAbertos = (DATA.riscos||[]).filter(r=>(r.Status||"").toLowerCase()==="aberto").length;
+  const decisoesPendentes = (DATA.decisoes||[]).filter(d=>["pendente","em análise"].includes((d.Status||"").toLowerCase())).length;
+  const pontosAbertos = (DATA.pontosAtencao||[]).filter(p=>["aberto","em tratamento"].includes((p.Status||"").toLowerCase())).length;
+  const mediaPct = projetos.length ? Math.round(projetos.reduce((s,p)=>s+pctOf(p["% Concluído Geral"]),0)/projetos.length) : 0;
+  const mediaIdp = projetos.length ? (projetos.reduce((s,p)=>s+(parseFloat(p.IDP)||0),0)/projetos.length).toFixed(2) : "—";
+  const emAtraso = projetos.filter(p=>(p["Status Geral"]||"").toLowerCase()==="atrasado").length;
+
+  el.innerHTML = `
+    <section class="hero">
+      <div>
+        <h2>Visão Geral do Portfólio</h2>
+        <p>${projetos.length} projetos acompanhados</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">${mediaPct}%</div><div class="label">Progresso médio</div></div>
+        <div class="hero-stat"><div class="num">${mediaIdp}</div><div class="label">IDP médio</div></div>
+        <div class="hero-stat"><div class="num">${emAtraso}</div><div class="label">Projetos atrasados</div></div>
+        <div class="hero-stat"><div class="num">${totalAbertos}</div><div class="label">Riscos abertos</div></div>
+        <div class="hero-stat"><div class="num">${decisoesPendentes}</div><div class="label">Decisões pendentes</div></div>
+        <div class="hero-stat"><div class="num">${pontosAbertos}</div><div class="label">Pontos de atenção</div></div>
+      </div>
+    </section>
+    <div class="grid">
+      <div class="card span-4">
+        <h3>Status dos Projetos</h3>
+        <canvas id="chart-overview-status" height="220"></canvas>
+      </div>
+      <div class="card span-8" id="overview-cards-wrap">
+        <h3>Projetos</h3>
+        <div id="overview-cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;"></div>
+      </div>
+      <div class="card span-12">
+        <h3>Pedidos de Decisão — Todos os Projetos</h3>
+        <table><thead><tr><th>Projeto</th><th>Decisão Solicitada</th><th>Decisor</th><th>Prazo</th><th>Status</th></tr></thead>
+        <tbody>${(DATA.decisoes||[]).length ? (DATA.decisoes||[]).map(d=>`
+          <tr class="clickable" onclick="goToProject('${(d.Projeto||"").replace(/'/g,"\\'")}')">
+            <td><b>${d.Projeto||""}</b></td><td>${d["Decisão Solicitada"]||""}</td><td>${d.Decisor||"—"}</td>
+            <td>${d.Prazo||"—"}</td><td><span class="badge ${statusBadgeClass(d.Status)}">${d.Status||"—"}</span></td>
+          </tr>
+        `).join("") : `<tr><td colspan="5" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+      <div class="card span-12">
+        <h3>Pontos de Atenção — Todos os Projetos</h3>
+        <table><thead><tr><th>Projeto</th><th>Ponto de Atenção</th><th>Descrição</th><th>Prioridade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
+        <tbody>${(DATA.pontosAtencao||[]).length ? (DATA.pontosAtencao||[]).map(p=>`
+          <tr class="clickable" onclick="goToProject('${(p.Projeto||"").replace(/'/g,"\\'")}')">
+            <td><b>${p.Projeto||""}</b></td><td>${p["Ponto de Atenção"]||""}</td>
+            <td>${p["Descrição"]||""}</td>
+            <td><span class="badge ${statusBadgeClass(p.Prioridade)}">${p.Prioridade||"—"}</span></td>
+            <td>${p.Responsável||"—"}</td><td>${p.Prazo||"—"}</td>
+            <td><span class="badge ${statusBadgeClass(p.Status)}">${p.Status||"—"}</span></td>
+          </tr>
+        `).join("") : `<tr><td colspan="7" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+    </div>
+  `;
+
+  const counts = {};
+  projetos.forEach(p=>{ const s = p["Status Geral"]||"Não definido"; counts[s]=(counts[s]||0)+1; });
+  const colors = {"Concluído":"#2E7D32","Em andamento":"#B8860B","Em risco":"#D98C00","Atrasado":"#C00000","Não definido":"#9A9A9A"};
+  const ctx = document.getElementById("chart-overview-status");
+  if(charts.overview) charts.overview.destroy();
+  charts.overview = new Chart(ctx, {
+    type:"doughnut",
+    data:{ labels:Object.keys(counts), datasets:[{ data:Object.values(counts), backgroundColor:Object.keys(counts).map(l=>colors[l]||"#8C0000") }]},
+    options:{ plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } }, cutout:"62%" }
+  });
+
+  const cardsWrap = document.getElementById("overview-cards");
+  cardsWrap.innerHTML = "";
+  projetos.forEach(p=>{
+    const pct = pctOf(p["% Concluído Geral"]);
+    const div = document.createElement("div");
+    div.className = "project-card";
+    div.onclick = () => goToProject(p.Projeto);
+    div.innerHTML = `
+      <h4>${p.Projeto}</h4>
+      <div class="meta-row"><span>IDP: ${p.IDP||"—"}</span><span class="badge ${statusBadgeClass(p["Status Geral"])}">${p["Status Geral"]||"—"}</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    `;
+    cardsWrap.appendChild(div);
+  });
+}
+
+/* ===========================================================
+   6) PÁGINA DE CADA PROJETO
+   =========================================================== */
+function renderProject(name){
+  const el = document.getElementById("view-" + name.replace(/\s+/g,"_"));
+  if(!el) return;
+
+  const resumo = DATA.projetos.find(p=>p.Projeto===name) || {};
+  const cronograma = filterBy(DATA.cronograma, name);
+  const indicadores = filterBy(DATA.indicadores, name);
+  const riscos = filterBy(DATA.riscos, name);
+  const decisoes = filterBy(DATA.decisoes, name);
+  const pontosAtencao = filterBy(DATA.pontosAtencao, name);
+  const stakeholders = filterBy(DATA.stakeholders, name);
+  const riscosAbertos = riscos.filter(r=>(r.Status||"").toLowerCase()==="aberto").length;
+
+  el.innerHTML = `
+    <section class="hero">
+      <div>
+        <h2>${name}</h2>
+        <p>Status geral: ${resumo["Status Geral"]||"—"} · Patrocinador: ${resumo["Patrocinador"]||"—"} · Líder: ${resumo["Líder"]||"—"}</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">${resumo.IDP||"—"}</div><div class="label">IDP</div></div>
+        <div class="hero-stat"><div class="num">${resumo["% Concluído Geral"]||"—"}</div><div class="label">% concluído geral</div></div>
+        <div class="hero-stat"><div class="num">${riscosAbertos}</div><div class="label">Riscos abertos</div></div>
+      </div>
+    </section>
+    <div class="grid">
+      <div class="card span-8">
+        <h3>Cronograma</h3>
+        <table><thead><tr><th>Atividade</th><th>Status</th><th>Progresso</th></tr></thead>
+        <tbody>${cronograma.length ? cronograma.map(r=>`
+          <tr><td>${r.Atividade||""}</td>
+          <td><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></td>
+          <td><div class="progress-bar"><div class="progress-fill" style="width:${pctOf(r["% Concluído"])}%"></div></div></td></tr>
+        `).join("") : `<tr><td colspan="3" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+      <div class="card span-4">
+        <h3>Status das Atividades</h3>
+        <canvas id="chart-${name.replace(/\s+/g,"_")}" height="220"></canvas>
+      </div>
+      <div class="card span-6">
+        <h3>Indicadores x Metas</h3>
+        <div>${indicadores.length ? indicadores.map(r=>{
+          const meta = parseFloat(r.Meta)||0, atual = parseFloat(r["Valor Atual"])||0;
+          const pct = meta ? Math.min(100, Math.round((atual/meta)*100)) : 0;
+          return `<div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-name">${r.Indicador||""}</span><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></div>
+            <div class="kpi-values">Atual: <b>${r["Valor Atual"]||"—"}</b> ${r.Unidade||""} · Meta: <b>${r.Meta||"—"}</b> ${r.Unidade||""}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join("") : `<div class="empty">Sem dados.</div>`}</div>
+      </div>
+      <div class="card span-6">
+        <h3>Riscos</h3>
+        <table><thead><tr><th>Risco</th><th>Severidade</th><th>Status</th></tr></thead>
+        <tbody>${riscos.length ? riscos.map(r=>`
+          <tr><td>${r.Risco||""}</td><td><span class="badge ${statusBadgeClass(r.Severidade)}">${r.Severidade||"—"}</span></td>
+          <td><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></td></tr>
+        `).join("") : `<tr><td colspan="3" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+      <div class="card span-12">
+        <h3>Pontos de Atenção</h3>
+        <table><thead><tr><th>Ponto de Atenção</th><th>Descrição</th><th>Prioridade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
+        <tbody>${pontosAtencao.length ? pontosAtencao.map(p=>`
+          <tr><td><b>${p["Ponto de Atenção"]||""}</b></td><td>${p["Descrição"]||""}</td>
+          <td><span class="badge ${statusBadgeClass(p.Prioridade)}">${p.Prioridade||"—"}</span></td>
+          <td>${p.Responsável||"—"}</td><td>${p.Prazo||"—"}</td>
+          <td><span class="badge ${statusBadgeClass(p.Status)}">${p.Status||"—"}</span></td></tr>
+        `).join("") : `<tr><td colspan="6" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+      <div class="card span-12">
+        <h3>Pedidos de Decisão</h3>
+        <table><thead><tr><th>Decisão Solicitada</th><th>Descrição</th><th>Solicitante</th><th>Decisor</th><th>Prazo</th><th>Status</th></tr></thead>
+        <tbody>${decisoes.length ? decisoes.map(d=>`
+          <tr><td><b>${d["Decisão Solicitada"]||""}</b></td><td>${d["Descrição"]||""}</td>
+          <td>${d.Solicitante||"—"}</td><td>${d.Decisor||"—"}</td><td>${d.Prazo||"—"}</td>
+          <td><span class="badge ${statusBadgeClass(d.Status)}">${d.Status||"—"}</span></td></tr>
+        `).join("") : `<tr><td colspan="6" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+      <div class="card span-12">
+        <h3>Stakeholders</h3>
+        <table><thead><tr><th>Nome</th><th>Cargo</th><th>Área</th><th>Papel no Projeto</th></tr></thead>
+        <tbody>${stakeholders.length ? stakeholders.map(r=>`
+          <tr><td>${r.Nome||"—"}</td><td>${r.Cargo||""}</td><td>${r["Área"]||"—"}</td><td>${r["Papel no Projeto"]||""}</td></tr>
+        `).join("") : `<tr><td colspan="4" class="empty">Sem dados.</td></tr>`}</tbody></table>
+      </div>
+    </div>
+  `;
+
+  const counts = {};
+  cronograma.forEach(r=>{ const s=r.Status||"Não definido"; counts[s]=(counts[s]||0)+1; });
+  const colors = {"Concluído":"#2E7D32","Em andamento":"#B8860B","Não iniciado":"#9A9A9A","Atrasado":"#C00000"};
+  const ctx = document.getElementById(`chart-${name.replace(/\s+/g,"_")}`);
+  if(ctx){
+    if(charts[name]) charts[name].destroy();
+    charts[name] = new Chart(ctx, {
+      type:"doughnut",
+      data:{ labels:Object.keys(counts), datasets:[{ data:Object.values(counts), backgroundColor:Object.keys(counts).map(l=>colors[l]||"#8C0000") }]},
+      options:{ plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } }, cutout:"62%" }
+    });
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2500);
+}
+
+loadAll();
+if(AUTO_REFRESH_MINUTES > 0){ setInterval(loadAll, AUTO_REFRESH_MINUTES * 60 * 1000); }
+</script>
+
+</body>
+</html>
