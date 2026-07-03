@@ -7,475 +7,517 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
-  :root{
-    --red:#C00000; --red-dark:#8C0000; --grey:#5B6B66; --ink:#262626;
-    --muted:#8A8A8A; --bg:#F6F5F3; --card:#FFFFFF; --line:#E4E2DD;
-    --ok:#2E7D32; --warn:#B8860B; --crit:#C00000;
-  }
+  :root{--red:#C00000;--red-dark:#8C0000;--grey:#5B6B66;--ink:#262626;--muted:#8A8A8A;--bg:#F6F5F3;--card:#FFFFFF;--line:#E4E2DD;--ok:#2E7D32;--warn:#B8860B;--crit:#C00000;}
   *{box-sizing:border-box;}
-  body{margin:0;font-family:Arial, Helvetica, sans-serif;background:var(--bg);color:var(--ink);}
-  header.top{
-    background:#fff;border-bottom:1px solid var(--line);padding:16px 32px;
-    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
-  }
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);}
+  header.top{background:#fff;border-bottom:1px solid var(--line);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
   .brand{display:flex;align-items:center;gap:14px;}
-  .brand-mark{
-    width:34px;height:34px;
-    background:conic-gradient(from 45deg, var(--red) 0deg 90deg, var(--red-dark) 90deg 180deg, var(--red) 180deg 270deg, var(--red-dark) 270deg 360deg);
-    clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
-  }
+  .brand-mark{width:34px;height:34px;background:conic-gradient(from 45deg,var(--red) 0deg 90deg,var(--red-dark) 90deg 180deg,var(--red) 180deg 270deg,var(--red-dark) 270deg 360deg);clip-path:polygon(50% 0%,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0% 50%,35% 35%);}
   .brand h1{font-size:15px;margin:0;letter-spacing:.4px;color:var(--grey);font-weight:700;}
   .brand p{margin:0;font-size:12px;color:var(--muted);}
   .top-meta{display:flex;gap:20px;align-items:center;font-size:12px;color:var(--muted);}
   #refresh-btn{background:var(--red);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;}
   #refresh-btn:hover{background:var(--red-dark);}
-
-  nav.tabs{
-    background:#fff;border-bottom:1px solid var(--line);padding:0 24px;
-    display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:10;
-  }
-  nav.tabs button{
-    border:none;background:none;padding:13px 16px;font-size:12.5px;font-weight:700;
-    color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;
-  }
+  nav.tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:10;}
+  nav.tabs button{border:none;background:none;padding:13px 16px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;}
   nav.tabs button:hover{color:var(--ink);}
   nav.tabs button.active{color:var(--red);border-bottom-color:var(--red);}
-
-  main{max-width:1180px;margin:0 auto;padding:26px 24px 60px;}
-  .view{display:none;}
-  .view.active{display:block;}
-
-  .hero{
-    background:linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
-    border-radius:14px;color:#fff;padding:24px 28px;
-    display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;margin-bottom:22px;
-  }
-  .hero h2{margin:0 0 6px;font-size:21px;}
-  .hero p{margin:0;opacity:.9;font-size:13px;}
-  .hero-stats{display:flex;gap:14px;flex-wrap:wrap;}
-  .hero-stat{background:rgba(255,255,255,.14);border-radius:10px;padding:11px 15px;min-width:108px;}
-  .hero-stat .num{font-size:22px;font-weight:800;line-height:1;}
-  .hero-stat .label{font-size:11px;opacity:.85;margin-top:4px;}
-
-  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
-  .card h3{
-    margin:0 0 14px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;
-    color:var(--grey);border-bottom:3px solid var(--red);display:inline-block;padding-bottom:6px;
-  }
-  .span-12{grid-column:span 12;} .span-6{grid-column:span 6;}
-  .span-4{grid-column:span 4;} .span-8{grid-column:span 8;}
-
-  table{width:100%;border-collapse:collapse;font-size:12.5px;}
-  th{text-align:left;background:#FAF8F6;color:var(--grey);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:8px 10px;border-bottom:2px solid var(--line);}
-  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  main{max-width:1200px;margin:0 auto;padding:26px 24px 60px;}
+  .view{display:none;} .view.active{display:block;}
+  .hero{background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);border-radius:14px;color:#fff;padding:24px 28px;display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:center;margin-bottom:22px;}
+  .hero h2{margin:0 0 4px;font-size:20px;}
+  .hero .hero-meta{font-size:12px;opacity:.85;margin:0 0 6px;}
+  .hero-dates{font-size:12px;opacity:.8;margin:0;}
+  .hero-stats{display:flex;gap:12px;flex-wrap:wrap;}
+  .hero-stat{background:rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;min-width:100px;}
+  .hero-stat .num{font-size:20px;font-weight:800;line-height:1;}
+  .hero-stat .label{font-size:10.5px;opacity:.85;margin-top:3px;}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .card h3{margin:0 0 12px;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--grey);border-bottom:3px solid var(--red);display:inline-block;padding-bottom:5px;}
+  .span-12{grid-column:span 12;}.span-8{grid-column:span 8;}.span-6{grid-column:span 6;}.span-4{grid-column:span 4;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{text-align:left;background:#FAF8F6;color:var(--grey);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;padding:7px 9px;border-bottom:2px solid var(--line);}
+  td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top;}
   tr:last-child td{border-bottom:none;}
-  tr.clickable{cursor:pointer;}
-  tr.clickable:hover{background:#FAF5F0;}
-
-  .progress-bar{background:#EEEAE5;border-radius:6px;height:8px;overflow:hidden;width:100%;}
+  tr.clickable{cursor:pointer;} tr.clickable:hover{background:#FAF5F0;}
+  .progress-bar{background:#EEEAE5;border-radius:6px;height:7px;overflow:hidden;width:100%;margin-top:4px;}
   .progress-fill{background:var(--red);height:100%;border-radius:6px;}
-
-  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
-  .badge.ok{background:#E6F4EA;color:var(--ok);}
-  .badge.warn{background:#FCF1DC;color:var(--warn);}
-  .badge.crit{background:#FBE5E5;color:var(--crit);}
-  .badge.neutral{background:#EEEEEE;color:var(--muted);}
-
-  .kpi-card{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
-  .kpi-top{display:flex;justify-content:space-between;align-items:baseline;}
-  .kpi-name{font-size:12.5px;font-weight:700;}
-  .kpi-values{font-size:12px;color:var(--muted);}
-  .kpi-values b{color:var(--ink);}
-
-  .project-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;transition:box-shadow .15s, transform .15s;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;}
+  .badge.ok{background:#E6F4EA;color:var(--ok);} .badge.warn{background:#FCF1DC;color:var(--warn);} .badge.crit{background:#FBE5E5;color:var(--crit);} .badge.neutral{background:#EEEEEE;color:var(--muted);}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .kpi-box{background:#FAF8F6;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:center;}
+  .kpi-box .kv{font-size:16px;font-weight:800;color:var(--ink);line-height:1.2;}
+  .kpi-box .kl{font-size:10px;color:var(--muted);margin-top:4px;}
+  .kpi-box.ok-box{border-color:#A8D5B5;background:#F0FAF2;} .kpi-box.ok-box .kv{color:var(--ok);}
+  .kpi-box.warn-box{border-color:#E8D5A0;background:#FDF8EC;} .kpi-box.warn-box .kv{color:var(--warn);}
+  .kpi-box.crit-box{border-color:#E8B0B0;background:#FDF0F0;} .kpi-box.crit-box .kv{color:var(--crit);}
+  .act-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;}
+  .act-label{min-width:80px;color:var(--muted);font-size:11px;}
+  .act-bar-wrap{flex:1;background:#EEEAE5;border-radius:6px;height:14px;overflow:hidden;}
+  .act-bar{height:100%;border-radius:6px;background:var(--red);}
+  .act-val{min-width:45px;text-align:right;font-weight:700;font-size:11px;}
+  .project-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:box-shadow .15s,transform .15s;}
   .project-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px);}
-  .project-card h4{margin:0 0 8px;font-size:14px;}
-  .project-card .meta-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:10px;}
-
-  #toast{
-    position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;
-    font-size:12.5px;opacity:0;transform:translateY(10px);transition:all .25s ease;pointer-events:none;
-  }
+  .project-card h4{margin:0 0 7px;font-size:13px;}
+  .project-card .meta-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .kpi-card{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .kpi-top{display:flex;justify-content:space-between;align-items:baseline;}
+  .kpi-name{font-size:12px;font-weight:700;}
+  .kpi-values{font-size:11px;color:var(--muted);} .kpi-values b{color:var(--ink);}
+  .empty{color:var(--muted);font-size:12px;font-style:italic;padding:8px 0;}
+  #toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;opacity:0;transform:translateY(10px);transition:all .25s ease;pointer-events:none;}
   #toast.show{opacity:1;transform:translateY(0);}
-  .empty{color:var(--muted);font-size:12.5px;font-style:italic;padding:10px 0;}
-  .config-note{font-size:11.5px;color:var(--muted);background:#FAF8F6;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin-bottom:20px;}
-  .config-note code{background:#EEEAE5;padding:1px 5px;border-radius:4px;}
-
-  @media (max-width:880px){
-    .hero{grid-template-columns:1fr;}
-    .span-6,.span-4,.span-8{grid-column:span 12;}
-  }
+  @media(max-width:900px){.hero{grid-template-columns:1fr;}.span-8,.span-6,.span-4{grid-column:span 12;}.kpi-strip{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
 <body>
-
 <header class="top">
   <div class="brand">
     <div class="brand-mark"></div>
-    <div>
-      <h1>SÃO CAMILO · HOSPITAL CURA D'ARS</h1>
-      <p>Status Report dinâmico — Portfólio de Projetos</p>
-    </div>
+    <div><h1>SAO CAMILO - HOSPITAL CURA D'ARS</h1><p>Status Report dinamico - Portfolio de Projetos</p></div>
   </div>
   <div class="top-meta">
-    <span>Última atualização: <b id="last-update">—</b></span>
+    <span>Ultima atualizacao: <b id="last-update">-</b></span>
     <button id="refresh-btn" onclick="loadAll()">Atualizar agora</button>
   </div>
 </header>
-
 <nav class="tabs" id="tabs"></nav>
-
-<main>
-  <div class="config-note">
-    Configuração necessária: substitua os links CSV de cada aba no objeto <code>SHEET_URLS</code> no início do
-    bloco <code>&lt;script&gt;</code> pelos links gerados em
-    <code>Arquivo &gt; Compartilhar &gt; Publicar na Web &gt; CSV</code> (uma vez por aba: Projetos, Cronograma, Indicadores, Riscos, Decisoes, Stakeholders).
-  </div>
-  <div id="views"></div>
-</main>
-
+<main><div id="views"></div></main>
 <div id="toast"></div>
 
 <script>
-/* ===========================================================
-   1) CONFIGURAÇÃO — cole aqui os links CSV publicados de cada aba
-   =========================================================== */
+/* ============================================================
+   CONFIGURACAO - substitua pelos links CSV do Google Sheets
+   ============================================================ */
 const SHEET_URLS = {
-  projetos:       "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1494677846&single=true&output=csv",
-  cronograma:     "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1857009698&single=true&output=csv",
-  indicadores:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=86714581&single=true&output=csv",
-  riscos:         "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=700300813&single=true&output=csv",
-  decisoes:       "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=477964075&single=true&output=csv",
-  pontosAtencao:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1467173484&single=true&output=csv",
-  stakeholders:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=82860151&single=true&output=csv",
+  projetos:      "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1494677846&single=true&output=csv",
+  cronograma:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1857009698&single=true&output=csv",
+  indicadores:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=86714581&single=true&output=csv",
+  riscos:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=700300813&single=true&output=csv",
+  decisoes:      "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=477964075&single=true&output=csv",
+  pontosAtencao: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=1467173484&single=true&output=csv",
+  custos:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vS4mdIfxoUHxA957L_iiJYVpg9KWuoIN3VJxzrQ5P595c3TSQiOM3DO5Tg0RYgYBA/pub?gid=374348534&single=true&output=csv",
+  stakeholders:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4Q3x6hI0OQZ-BFq6UAaSzE3rlwctfZciYtrBKcK9JUORut1DRBVcx-3B5n_x1Dw/pub?gid=82860151&single=true&output=csv",
 };
 const AUTO_REFRESH_MINUTES = 10;
 
-/* ===========================================================
-   2) DADOS DE EXEMPLO
-   =========================================================== */
-const PROJ_NAMES = Array.from({length:9}, (_,i)=>`Projeto ${i+1}`);
+/* ============================================================ DADOS DE EXEMPLO (fallback) */
+const PROJ_NOMES = ["4 andar","8 andar","Centro de Infusoes","Prontuario Eletronico","Geriatria","Oncologia","Digitalizacao Same","Data Center","Parque de Bombas"];
 
-function sampleData(){
-  const projetos = PROJ_NAMES.map((p,i)=>({
-    Projeto:p, Patrocinador:"—", "Líder":"—",
-    "Status Geral": ["Em andamento","Atrasado","Em risco","Concluído"][i%4],
-    "IDP": (0.5 + (i%5)*0.1).toFixed(2),
-    "% Concluído Geral": `${(i*9)%100}%`,
+function sampleData() {
+  const projetos = PROJ_NOMES.map((p,i) => ({
+    Projeto: p, Patrocinador: "—", Lider: "—",
+    "Status Geral": ["Em andamento","Em andamento","Em risco","Atrasado"][i%4],
+    IDP: (1 + (i%3)*0.1).toFixed(2),
+    "% Concluido Geral": ((i+1)*0.08).toFixed(2),
+    "Data Inicio": "01/01/2025", "Data Termino Previsto": "31/12/2025",
+    "Prazo Planejado (dias)": "365", "Prazo Previsto (dias)": String(365 + i*10),
+    "IDP Prazo": (1 - i*0.03).toFixed(2)
   }));
-  const cronograma = [];
-  PROJ_NAMES.forEach((p,i)=>{
-    for(let a=1; a<=3; a++){
-      cronograma.push({Projeto:p, Atividade:`Atividade ${a}`, Status:["Não iniciado","Em andamento","Concluído","Atrasado"][(i+a)%4], "% Concluído":`${((i+a)*13)%100}%`});
-    }
-  });
-  const indicadores = PROJ_NAMES.map((p,i)=>({Projeto:p, Indicador:"Indicador principal", Meta:100, "Valor Atual":(i*11)%100, Unidade:"%", Status:["No alvo","Alerta","Crítico"][i%3]}));
-  const riscos = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, Risco:"Risco de engajamento", Severidade:["Baixa","Média","Alta"][i%3], Status:"Aberto"}]));
-  const decisoes = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, "Decisão Solicitada":"Aprovação de orçamento adicional", "Descrição":"Definir aprovação de verba para a próxima etapa.", Solicitante:"—", Decisor:"—", Prazo:"—", Status:["Pendente","Em análise","Aprovada"][i%3]}]));
-  const stakeholders = PROJ_NAMES.flatMap(p=>([
-    {Projeto:p, Nome:"—", Cargo:"Patrocinador", "Área":"—", "Papel no Projeto":"Aprovação estratégica"},
-    {Projeto:p, Nome:"—", Cargo:"Líder", "Área":"—", "Papel no Projeto":"Condução do projeto"},
-  ]));
-  const pontosAtencao = PROJ_NAMES.flatMap((p,i)=>([{Projeto:p, "Ponto de Atenção":"Integração entre equipes", "Descrição":"Necessário alinhar multiprofissionais nas etapas iniciais.", Prioridade:["Alta","Média","Baixa"][i%3], Status:["Aberto","Em tratamento","Resolvido"][i%3], Responsável:"—", Prazo:"—"}]));
-  return {projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, stakeholders};
+  const cronograma = PROJ_NOMES.flatMap((p,i) => [
+    {Projeto:p, Atividade:"Atividade 1", "Mes Referencia":"Jul/2025", Status:"Concluido", "% Concluido":"1.0", Responsavel:"—"},
+    {Projeto:p, Atividade:"Atividade 2", "Mes Referencia":"Jul/2025", Status:"Em andamento", "% Concluido":"0.5", Responsavel:"—"},
+    {Projeto:p, Atividade:"Atividade 3", "Mes Referencia":"Ago/2025", Status:"Nao iniciado", "% Concluido":"0.0", Responsavel:"—"},
+  ]);
+  const indicadores = PROJ_NOMES.map((p,i) => ({Projeto:p, Indicador:"Indicador principal", Meta:"100", "Valor Atual":String((i+1)*10), Unidade:"%", Status:["No alvo","Alerta","Critico"][i%3], Periodicidade:"Mensal"}));
+  const riscos = PROJ_NOMES.map((p,i) => ({Projeto:p, Risco:"Risco identificado", Efeito:"Impacto no prazo", Probabilidade:"Media", Impacto:"Alto", Severidade:"Alta", Status:"Aberto"}));
+  const decisoes = PROJ_NOMES.map((p,i) => ({Projeto:p, "Decisao Solicitada":"Aprovacao de recurso", Descricao:"—", Solicitante:"—", Decisor:"—", Prazo:"—", Status:["Pendente","Em analise","Aprovada"][i%3], "Decisao Tomada":"—"}));
+  const pontosAtencao = PROJ_NOMES.map((p,i) => ({Projeto:p, "Ponto de Atencao":"Ponto critico", Descricao:"—", Prioridade:["Alta","Media","Baixa"][i%3], Status:"Aberto", Responsavel:"—", Prazo:"—"}));
+  const custos = PROJ_NOMES.map((p,i) => ({Projeto:p, "Mes Referencia":"Jul/2025", "Custo Planejado (R$)":String(100000+i*10000), "Custo Realizado (R$)":String(90000+i*12000)}));
+  const stakeholders = PROJ_NOMES.flatMap(p => [
+    {Projeto:p, Nome:"—", Cargo:"Patrocinador", Area:"—", "Papel no Projeto":"Aprovacao estrategica"},
+    {Projeto:p, Nome:"—", Cargo:"Lider", Area:"—", "Papel no Projeto":"Conducao do projeto"},
+  ]);
+  return {projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, custos, stakeholders};
 }
 
-/* ===========================================================
-   3) CARREGAMENTO
-   =========================================================== */
-function isConfigured(url){ return url && !url.startsWith("COLE_AQUI"); }
-
-function fetchCsv(url){
-  return new Promise((resolve) => {
+/* ============================================================ UTILS */
+function fetchCsv(url) {
+  return new Promise(resolve => {
+    if (!url || url.startsWith("COLE_AQUI")) { resolve([]); return; }
     Papa.parse(url, { download:true, header:true, skipEmptyLines:true,
-      complete:(res)=>resolve(res.data), error:()=>resolve(null) });
+      complete: r => resolve(r.data), error: () => resolve([]) });
   });
 }
 
-function statusBadgeClass(status){
-  const s = (status||"").toLowerCase();
-  if(["concluído","ok","no alvo","encerrado"].includes(s)) return "ok";
-  if(["em andamento","alerta","em mitigação","em risco"].includes(s)) return "warn";
-  if(["atrasado","crítico","aberto"].includes(s)) return "crit";
+function sc(s) {
+  s = (s||"").toLowerCase().trim();
+  if (["concluido","concluído","ok","no alvo","encerrado","resolvido","aprovada","aprovado"].includes(s)) return "ok";
+  if (["em andamento","alerta","em mitigacao","em mitigação","em risco","em tratamento","em analise","em análise"].includes(s)) return "warn";
+  if (["atrasado","critico","crítico","aberto","pendente","alta"].includes(s)) return "crit";
   return "neutral";
 }
-function pctOf(v){ return parseFloat((v||"0").toString().replace("%",""))||0; }
-function filterBy(rows, projeto){ return (rows||[]).filter(r => (r.Projeto||"").trim() === projeto); }
 
-let DATA = {projetos:[],cronograma:[],indicadores:[],riscos:[],decisoes:[],pontosAtencao:[],stakeholders:[]};
+// Converte valor da planilha para percentual 0-100
+// Planilha guarda como decimal (0.5 = 50%) ou string "50%"
+function toPct(v) {
+  if (v === null || v === undefined || v === "") return 0;
+  const s = v.toString().trim();
+  if (s.endsWith("%")) return parseFloat(s) || 0;
+  const n = parseFloat(s.replace(",",".")) || 0;
+  return n <= 1 ? n * 100 : n; // se <= 1 e decimal, multiplica por 100
+}
+
+function toNum(v) {
+  return parseFloat((v||"0").toString().replace(/[R$\s]/g,"").replace(/\./g,"").replace(",",".")) || 0;
+}
+
+function fmtBRL(v) {
+  return "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits:2});
+}
+
+function filterBy(rows, proj) {
+  return (rows||[]).filter(r => (r.Projeto||"").trim() === proj.trim());
+}
+
+function toId(n) { return (n||"").replace(/[^a-zA-Z0-9]/g,"_"); }
+
+function getMes(r) {
+  return (r["Mes Referencia"] || r["Mês Referência"] || "").trim();
+}
+
+let DATA = {projetos:[],cronograma:[],indicadores:[],riscos:[],decisoes:[],pontosAtencao:[],custos:[],stakeholders:[]};
 let charts = {};
+let PROJECT_NAMES = [];
+let usingLiveData = false;
 
-async function loadAll(){
-  showToast("Atualizando dados…");
-  const useLive = isConfigured(SHEET_URLS.projetos);
-  if(useLive){
-    const [projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, stakeholders] = await Promise.all([
+/* ============================================================ CARREGAMENTO */
+async function loadAll() {
+  showToast("Atualizando dados...");
+  const liveConfigured = SHEET_URLS.projetos && !SHEET_URLS.projetos.startsWith("COLE_AQUI");
+
+  if (liveConfigured) {
+    const [projetos, cronograma, indicadores, riscos, decisoes, pontosAtencao, custos, stakeholders] = await Promise.all([
       fetchCsv(SHEET_URLS.projetos), fetchCsv(SHEET_URLS.cronograma),
       fetchCsv(SHEET_URLS.indicadores), fetchCsv(SHEET_URLS.riscos),
       fetchCsv(SHEET_URLS.decisoes), fetchCsv(SHEET_URLS.pontosAtencao),
-      fetchCsv(SHEET_URLS.stakeholders),
+      fetchCsv(SHEET_URLS.custos), fetchCsv(SHEET_URLS.stakeholders),
     ]);
-    DATA = {projetos:projetos||[], cronograma:cronograma||[], indicadores:indicadores||[], riscos:riscos||[], decisoes:decisoes||[], pontosAtencao:pontosAtencao||[], stakeholders:stakeholders||[]};
+    if (projetos && projetos.length > 0) {
+      DATA = {projetos, cronograma:cronograma||[], indicadores:indicadores||[], riscos:riscos||[], decisoes:decisoes||[], pontosAtencao:pontosAtencao||[], custos:custos||[], stakeholders:stakeholders||[]};
+      usingLiveData = true;
+    } else {
+      DATA = sampleData(); usingLiveData = false;
+    }
   } else {
-    DATA = sampleData();
+    DATA = sampleData(); usingLiveData = false;
   }
-  buildTabs();
+
+  PROJECT_NAMES = [...new Set(DATA.projetos.map(p => p.Projeto).filter(Boolean))];
+  buildUI();
   renderOverview();
-  PROJ_NAMES.forEach(renderProject);
+  PROJECT_NAMES.forEach(name => { try { renderProject(name); } catch(e) { console.error("Erro ao renderizar "+name, e); } });
   document.getElementById("last-update").textContent = new Date().toLocaleString("pt-BR");
-  showToast(useLive ? "Dados atualizados da planilha." : "Exibindo dados de exemplo (configure os links CSV).");
+  showToast(usingLiveData ? "Dados atualizados da planilha." : "Exibindo dados de exemplo.");
 }
 
-/* ===========================================================
-   4) NAVEGAÇÃO (abas)
-   =========================================================== */
-function buildTabs(){
-  const namesFromData = [...new Set(DATA.projetos.map(p=>p.Projeto).filter(Boolean))];
-  const names = namesFromData.length ? namesFromData : PROJ_NAMES;
-
+/* ============================================================ NAVEGACAO */
+function buildUI() {
   const tabsEl = document.getElementById("tabs");
   tabsEl.innerHTML = "";
-  const overviewBtn = document.createElement("button");
-  overviewBtn.textContent = "Visão Geral";
-  overviewBtn.dataset.target = "view-overview";
-  overviewBtn.className = "active";
-  overviewBtn.onclick = () => switchTab("view-overview", overviewBtn);
-  tabsEl.appendChild(overviewBtn);
-
-  names.forEach(name=>{
-    const btn = document.createElement("button");
-    btn.textContent = name;
-    const target = "view-" + name.replace(/\s+/g,"_");
-    btn.dataset.target = target;
-    btn.onclick = () => switchTab(target, btn);
-    tabsEl.appendChild(btn);
+  const ob = document.createElement("button");
+  ob.textContent = "Visao Geral"; ob.className = "active";
+  ob.onclick = () => switchTab("view-overview", ob);
+  tabsEl.appendChild(ob);
+  PROJECT_NAMES.forEach(name => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => switchTab("view-" + toId(name), b);
+    tabsEl.appendChild(b);
   });
-
-  const viewsEl = document.getElementById("views");
-  if(!document.getElementById("view-overview")){
-    viewsEl.innerHTML = `<div class="view active" id="view-overview"></div>` +
-      names.map(n=>`<div class="view" id="view-${n.replace(/\s+/g,"_")}"></div>`).join("");
-  }
+  document.getElementById("views").innerHTML =
+    '<div class="view active" id="view-overview"></div>' +
+    PROJECT_NAMES.map(n => '<div class="view" id="view-' + toId(n) + '"></div>').join("");
 }
 
-function switchTab(targetId, btn){
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+function switchTab(id, btn) {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   btn.classList.add("active");
-  document.getElementById(targetId).classList.add("active");
+  const el = document.getElementById(id); if (el) el.classList.add("active");
 }
 
-function goToProject(name){
-  const target = "view-" + name.replace(/\s+/g,"_");
-  const btn = [...document.querySelectorAll("nav.tabs button")].find(b=>b.dataset.target===target);
-  if(btn) switchTab(target, btn);
+function goToProject(name) {
+  const id = "view-" + toId(name);
+  const btn = [...document.querySelectorAll("nav.tabs button")].find(b => b.textContent === name);
+  if (btn) switchTab(id, btn);
 }
 
-/* ===========================================================
-   5) VISÃO GERAL (one-page de todos os projetos)
-   =========================================================== */
-function renderOverview(){
+/* ============================================================ VISAO GERAL */
+function renderOverview() {
   const el = document.getElementById("view-overview");
-  const projetos = DATA.projetos;
-  const totalAbertos = (DATA.riscos||[]).filter(r=>(r.Status||"").toLowerCase()==="aberto").length;
-  const decisoesPendentes = (DATA.decisoes||[]).filter(d=>["pendente","em análise"].includes((d.Status||"").toLowerCase())).length;
-  const pontosAbertos = (DATA.pontosAtencao||[]).filter(p=>["aberto","em tratamento"].includes((p.Status||"").toLowerCase())).length;
-  const mediaPct = projetos.length ? Math.round(projetos.reduce((s,p)=>s+pctOf(p["% Concluído Geral"]),0)/projetos.length) : 0;
-  const mediaIdp = projetos.length ? (projetos.reduce((s,p)=>s+(parseFloat(p.IDP)||0),0)/projetos.length).toFixed(2) : "—";
-  const emAtraso = projetos.filter(p=>(p["Status Geral"]||"").toLowerCase()==="atrasado").length;
+  const p = DATA.projetos;
+  const risAbertos = DATA.riscos.filter(r => (r.Status||"").toLowerCase().includes("aberto")).length;
+  const decPend = DATA.decisoes.filter(d => ["pendente","em analise","em análise"].includes((d.Status||"").toLowerCase())).length;
+  const ptAbertos = DATA.pontosAtencao.filter(x => ["aberto","em tratamento"].includes((x.Status||"").toLowerCase())).length;
+  const mediaPct = p.length ? Math.round(p.reduce((s,x) => s + toPct(x["% Concluido Geral"] || x["% Concluído Geral"]), 0) / p.length) : 0;
+  const idpVals = p.map(x => parseFloat((x.IDP||"0").replace(",","."))||0).filter(v => v > 0);
+  const mediaIdp = idpVals.length ? (idpVals.reduce((a,b)=>a+b,0)/idpVals.length).toFixed(2) : "—";
+  const atrasados = p.filter(x => (x["Status Geral"]||"").toLowerCase() === "atrasado").length;
 
-  el.innerHTML = `
-    <section class="hero">
-      <div>
-        <h2>Visão Geral do Portfólio</h2>
-        <p>${projetos.length} projetos acompanhados</p>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><div class="num">${mediaPct}%</div><div class="label">Progresso médio</div></div>
-        <div class="hero-stat"><div class="num">${mediaIdp}</div><div class="label">IDP médio</div></div>
-        <div class="hero-stat"><div class="num">${emAtraso}</div><div class="label">Projetos atrasados</div></div>
-        <div class="hero-stat"><div class="num">${totalAbertos}</div><div class="label">Riscos abertos</div></div>
-        <div class="hero-stat"><div class="num">${decisoesPendentes}</div><div class="label">Decisões pendentes</div></div>
-        <div class="hero-stat"><div class="num">${pontosAbertos}</div><div class="label">Pontos de atenção</div></div>
-      </div>
-    </section>
-    <div class="grid">
-      <div class="card span-4">
-        <h3>Status dos Projetos</h3>
-        <canvas id="chart-overview-status" height="220"></canvas>
-      </div>
-      <div class="card span-8" id="overview-cards-wrap">
-        <h3>Projetos</h3>
-        <div id="overview-cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;"></div>
-      </div>
-      <div class="card span-12">
-        <h3>Pedidos de Decisão — Todos os Projetos</h3>
-        <table><thead><tr><th>Projeto</th><th>Decisão Solicitada</th><th>Decisor</th><th>Prazo</th><th>Status</th></tr></thead>
-        <tbody>${(DATA.decisoes||[]).length ? (DATA.decisoes||[]).map(d=>`
-          <tr class="clickable" onclick="goToProject('${(d.Projeto||"").replace(/'/g,"\\'")}')">
-            <td><b>${d.Projeto||""}</b></td><td>${d["Decisão Solicitada"]||""}</td><td>${d.Decisor||"—"}</td>
-            <td>${d.Prazo||"—"}</td><td><span class="badge ${statusBadgeClass(d.Status)}">${d.Status||"—"}</span></td>
-          </tr>
-        `).join("") : `<tr><td colspan="5" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-      <div class="card span-12">
-        <h3>Pontos de Atenção — Todos os Projetos</h3>
-        <table><thead><tr><th>Projeto</th><th>Ponto de Atenção</th><th>Descrição</th><th>Prioridade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
-        <tbody>${(DATA.pontosAtencao||[]).length ? (DATA.pontosAtencao||[]).map(p=>`
-          <tr class="clickable" onclick="goToProject('${(p.Projeto||"").replace(/'/g,"\\'")}')">
-            <td><b>${p.Projeto||""}</b></td><td>${p["Ponto de Atenção"]||""}</td>
-            <td>${p["Descrição"]||""}</td>
-            <td><span class="badge ${statusBadgeClass(p.Prioridade)}">${p.Prioridade||"—"}</span></td>
-            <td>${p.Responsável||"—"}</td><td>${p.Prazo||"—"}</td>
-            <td><span class="badge ${statusBadgeClass(p.Status)}">${p.Status||"—"}</span></td>
-          </tr>
-        `).join("") : `<tr><td colspan="7" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-    </div>
-  `;
+  el.innerHTML = '<section class="hero">' +
+    '<div><h2>Visao Geral do Portfolio</h2><p class="hero-meta">' + p.length + ' projetos acompanhados</p></div>' +
+    '<div class="hero-stats">' +
+    '<div class="hero-stat"><div class="num">' + mediaPct + '%</div><div class="label">Progresso medio</div></div>' +
+    '<div class="hero-stat"><div class="num">' + mediaIdp + '</div><div class="label">IDP medio</div></div>' +
+    '<div class="hero-stat"><div class="num">' + atrasados + '</div><div class="label">Projetos atrasados</div></div>' +
+    '<div class="hero-stat"><div class="num">' + risAbertos + '</div><div class="label">Riscos abertos</div></div>' +
+    '<div class="hero-stat"><div class="num">' + decPend + '</div><div class="label">Decisoes pendentes</div></div>' +
+    '<div class="hero-stat"><div class="num">' + ptAbertos + '</div><div class="label">Pontos de atencao</div></div>' +
+    '</div></section>' +
+    '<div class="grid">' +
+    '<div class="card span-4"><h3>Status dos Projetos</h3><canvas id="chart-overview" height="210"></canvas></div>' +
+    '<div class="card span-8"><h3>Projetos</h3><div id="overview-cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div></div>' +
+    '<div class="card span-12"><h3>Pedidos de Decisao - Todos os Projetos</h3>' +
+    '<table><thead><tr><th>Projeto</th><th>Decisao Solicitada</th><th>Decisor</th><th>Prazo</th><th>Status</th></tr></thead><tbody>' +
+    (DATA.decisoes.length ? DATA.decisoes.map(function(d) {
+      return '<tr class="clickable" onclick="goToProject(\'' + (d.Projeto||"").replace(/'/g,"\\'") + '\')">' +
+        '<td><b>' + (d.Projeto||"") + '</b></td><td>' + (d["Decisao Solicitada"]||d["Decisão Solicitada"]||"") + '</td>' +
+        '<td>' + (d.Decisor||"—") + '</td><td>' + (d.Prazo||"—") + '</td>' +
+        '<td><span class="badge ' + sc(d.Status) + '">' + (d.Status||"—") + '</span></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="empty">Sem dados.</td></tr>') +
+    '</tbody></table></div>' +
+    '<div class="card span-12"><h3>Pontos de Atencao - Todos os Projetos</h3>' +
+    '<table><thead><tr><th>Projeto</th><th>Ponto de Atencao</th><th>Prioridade</th><th>Responsavel</th><th>Prazo</th><th>Status</th></tr></thead><tbody>' +
+    (DATA.pontosAtencao.length ? DATA.pontosAtencao.map(function(x) {
+      return '<tr class="clickable" onclick="goToProject(\'' + (x.Projeto||"").replace(/'/g,"\\'") + '\')">' +
+        '<td><b>' + (x.Projeto||"") + '</b></td>' +
+        '<td>' + (x["Ponto de Atencao"]||x["Ponto de Atenção"]||"") + '</td>' +
+        '<td><span class="badge ' + sc(x.Prioridade) + '">' + (x.Prioridade||"—") + '</span></td>' +
+        '<td>' + (x.Responsavel||x["Responsável"]||"—") + '</td><td>' + (x.Prazo||"—") + '</td>' +
+        '<td><span class="badge ' + sc(x.Status) + '">' + (x.Status||"—") + '</span></td></tr>';
+    }).join("") : '<tr><td colspan="6" class="empty">Sem dados.</td></tr>') +
+    '</tbody></table></div>' +
+    '</div>';
 
   const counts = {};
-  projetos.forEach(p=>{ const s = p["Status Geral"]||"Não definido"; counts[s]=(counts[s]||0)+1; });
-  const colors = {"Concluído":"#2E7D32","Em andamento":"#B8860B","Em risco":"#D98C00","Atrasado":"#C00000","Não definido":"#9A9A9A"};
-  const ctx = document.getElementById("chart-overview-status");
-  if(charts.overview) charts.overview.destroy();
-  charts.overview = new Chart(ctx, {
+  p.forEach(x => { const s = x["Status Geral"]||"Nao definido"; counts[s] = (counts[s]||0)+1; });
+  const colors = {"Concluido":"#2E7D32","Concluído":"#2E7D32","Em andamento":"#B8860B","Em risco":"#D98C00","Atrasado":"#C00000","Nao definido":"#9A9A9A"};
+  if (charts.overview) charts.overview.destroy();
+  charts.overview = new Chart(document.getElementById("chart-overview"), {
     type:"doughnut",
-    data:{ labels:Object.keys(counts), datasets:[{ data:Object.values(counts), backgroundColor:Object.keys(counts).map(l=>colors[l]||"#8C0000") }]},
-    options:{ plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } }, cutout:"62%" }
+    data:{labels:Object.keys(counts),datasets:[{data:Object.values(counts),backgroundColor:Object.keys(counts).map(l=>colors[l]||"#8C0000")}]},
+    options:{plugins:{legend:{position:"bottom",labels:{font:{size:10}}}},cutout:"62%"}
   });
 
-  const cardsWrap = document.getElementById("overview-cards");
-  cardsWrap.innerHTML = "";
-  projetos.forEach(p=>{
-    const pct = pctOf(p["% Concluído Geral"]);
+  const wrap = document.getElementById("overview-cards");
+  wrap.innerHTML = "";
+  p.forEach(function(x) {
     const div = document.createElement("div");
     div.className = "project-card";
-    div.onclick = () => goToProject(p.Projeto);
-    div.innerHTML = `
-      <h4>${p.Projeto}</h4>
-      <div class="meta-row"><span>IDP: ${p.IDP||"—"}</span><span class="badge ${statusBadgeClass(p["Status Geral"])}">${p["Status Geral"]||"—"}</span></div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-    `;
-    cardsWrap.appendChild(div);
+    div.onclick = function() { goToProject(x.Projeto); };
+    const pctVal = Math.round(toPct(x["% Concluido Geral"]||x["% Concluído Geral"]));
+    div.innerHTML = '<h4>' + x.Projeto + '</h4>' +
+      '<div class="meta-row"><span>IDP: ' + (x.IDP||"—") + '</span><span class="badge ' + sc(x["Status Geral"]) + '">' + (x["Status Geral"]||"—") + '</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pctVal + '%"></div></div>';
+    wrap.appendChild(div);
   });
 }
 
-/* ===========================================================
-   6) PÁGINA DE CADA PROJETO
-   =========================================================== */
-function renderProject(name){
-  const el = document.getElementById("view-" + name.replace(/\s+/g,"_"));
-  if(!el) return;
+/* ============================================================ PAGINA DE CADA PROJETO */
+function renderProject(name) {
+  const el = document.getElementById("view-" + toId(name));
+  if (!el) return;
 
-  const resumo = DATA.projetos.find(p=>p.Projeto===name) || {};
-  const cronograma = filterBy(DATA.cronograma, name);
-  const indicadores = filterBy(DATA.indicadores, name);
-  const riscos = filterBy(DATA.riscos, name);
-  const decisoes = filterBy(DATA.decisoes, name);
-  const pontosAtencao = filterBy(DATA.pontosAtencao, name);
-  const stakeholders = filterBy(DATA.stakeholders, name);
-  const riscosAbertos = riscos.filter(r=>(r.Status||"").toLowerCase()==="aberto").length;
+  const res = DATA.projetos.find(function(p) { return p.Projeto.trim() === name.trim(); }) || {};
+  const cron = filterBy(DATA.cronograma, name);
+  const ind = filterBy(DATA.indicadores, name);
+  const ris = filterBy(DATA.riscos, name);
+  const dec = filterBy(DATA.decisoes, name);
+  const pts = filterBy(DATA.pontosAtencao, name);
+  const cus = filterBy(DATA.custos, name);
+  const sth = filterBy(DATA.stakeholders, name);
+  const risAbertos = ris.filter(function(r) { return (r.Status||"").toLowerCase().includes("aberto"); }).length;
 
-  el.innerHTML = `
-    <section class="hero">
-      <div>
-        <h2>${name}</h2>
-        <p>Status geral: ${resumo["Status Geral"]||"—"} · Patrocinador: ${resumo["Patrocinador"]||"—"} · Líder: ${resumo["Líder"]||"—"}</p>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><div class="num">${resumo.IDP||"—"}</div><div class="label">IDP</div></div>
-        <div class="hero-stat"><div class="num">${resumo["% Concluído Geral"]||"—"}</div><div class="label">% concluído geral</div></div>
-        <div class="hero-stat"><div class="num">${riscosAbertos}</div><div class="label">Riscos abertos</div></div>
-      </div>
-    </section>
-    <div class="grid">
-      <div class="card span-8">
-        <h3>Cronograma</h3>
-        <table><thead><tr><th>Atividade</th><th>Status</th><th>Progresso</th></tr></thead>
-        <tbody>${cronograma.length ? cronograma.map(r=>`
-          <tr><td>${r.Atividade||""}</td>
-          <td><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></td>
-          <td><div class="progress-bar"><div class="progress-fill" style="width:${pctOf(r["% Concluído"])}%"></div></div></td></tr>
-        `).join("") : `<tr><td colspan="3" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-      <div class="card span-4">
-        <h3>Status das Atividades</h3>
-        <canvas id="chart-${name.replace(/\s+/g,"_")}" height="220"></canvas>
-      </div>
-      <div class="card span-6">
-        <h3>Indicadores x Metas</h3>
-        <div>${indicadores.length ? indicadores.map(r=>{
-          const meta = parseFloat(r.Meta)||0, atual = parseFloat(r["Valor Atual"])||0;
-          const pct = meta ? Math.min(100, Math.round((atual/meta)*100)) : 0;
-          return `<div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-name">${r.Indicador||""}</span><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></div>
-            <div class="kpi-values">Atual: <b>${r["Valor Atual"]||"—"}</b> ${r.Unidade||""} · Meta: <b>${r.Meta||"—"}</b> ${r.Unidade||""}</div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>`;
-        }).join("") : `<div class="empty">Sem dados.</div>`}</div>
-      </div>
-      <div class="card span-6">
-        <h3>Riscos</h3>
-        <table><thead><tr><th>Risco</th><th>Severidade</th><th>Status</th></tr></thead>
-        <tbody>${riscos.length ? riscos.map(r=>`
-          <tr><td>${r.Risco||""}</td><td><span class="badge ${statusBadgeClass(r.Severidade)}">${r.Severidade||"—"}</span></td>
-          <td><span class="badge ${statusBadgeClass(r.Status)}">${r.Status||"—"}</span></td></tr>
-        `).join("") : `<tr><td colspan="3" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-      <div class="card span-12">
-        <h3>Pontos de Atenção</h3>
-        <table><thead><tr><th>Ponto de Atenção</th><th>Descrição</th><th>Prioridade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
-        <tbody>${pontosAtencao.length ? pontosAtencao.map(p=>`
-          <tr><td><b>${p["Ponto de Atenção"]||""}</b></td><td>${p["Descrição"]||""}</td>
-          <td><span class="badge ${statusBadgeClass(p.Prioridade)}">${p.Prioridade||"—"}</span></td>
-          <td>${p.Responsável||"—"}</td><td>${p.Prazo||"—"}</td>
-          <td><span class="badge ${statusBadgeClass(p.Status)}">${p.Status||"—"}</span></td></tr>
-        `).join("") : `<tr><td colspan="6" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-      <div class="card span-12">
-        <h3>Pedidos de Decisão</h3>
-        <table><thead><tr><th>Decisão Solicitada</th><th>Descrição</th><th>Solicitante</th><th>Decisor</th><th>Prazo</th><th>Status</th></tr></thead>
-        <tbody>${decisoes.length ? decisoes.map(d=>`
-          <tr><td><b>${d["Decisão Solicitada"]||""}</b></td><td>${d["Descrição"]||""}</td>
-          <td>${d.Solicitante||"—"}</td><td>${d.Decisor||"—"}</td><td>${d.Prazo||"—"}</td>
-          <td><span class="badge ${statusBadgeClass(d.Status)}">${d.Status||"—"}</span></td></tr>
-        `).join("") : `<tr><td colspan="6" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-      <div class="card span-12">
-        <h3>Stakeholders</h3>
-        <table><thead><tr><th>Nome</th><th>Cargo</th><th>Área</th><th>Papel no Projeto</th></tr></thead>
-        <tbody>${stakeholders.length ? stakeholders.map(r=>`
-          <tr><td>${r.Nome||"—"}</td><td>${r.Cargo||""}</td><td>${r["Área"]||"—"}</td><td>${r["Papel no Projeto"]||""}</td></tr>
-        `).join("") : `<tr><td colspan="4" class="empty">Sem dados.</td></tr>`}</tbody></table>
-      </div>
-    </div>
-  `;
+  // Atividades por mes
+  const meses = [];
+  cron.forEach(function(r) { const m = getMes(r); if (m && meses.indexOf(m) < 0) meses.push(m); });
+  meses.sort();
+  const actRows = meses.map(function(m) {
+    const total = cron.filter(function(r) { return getMes(r) === m; }).length;
+    const realizadas = cron.filter(function(r) { return getMes(r) === m && (r.Status||"").toLowerCase().replace("í","i") === "concluido"; }).length;
+    return {m:m, total:total, realizadas:realizadas};
+  });
 
+  // Custos
+  const cusUlt = cus.length ? cus[cus.length-1] : {};
+  const cusPlaj = toNum(cusUlt["Custo Planejado (R$)"]);
+  const cusReal = toNum(cusUlt["Custo Realizado (R$)"]);
+  const cusDesv = cusReal - cusPlaj;
+  const idc = (cusPlaj > 0 && cusReal > 0) ? (cusPlaj/cusReal).toFixed(2) : "—";
+  const idcCls = idc === "—" ? "" : (parseFloat(idc) >= 1 ? "ok-box" : "crit-box");
+  const desvCls = cusDesv === 0 ? "" : (cusDesv < 0 ? "ok-box" : "crit-box");
+
+  // Prazo
+  const prazPlan = res["Prazo Planejado (dias)"] || "—";
+  const prazPrev = res["Prazo Previsto (dias)"] || "—";
+  const idpPrazo = res["IDP Prazo"] || "—";
+  const idpCls = idpPrazo === "—" ? "" : (parseFloat(idpPrazo) >= 1 ? "ok-box" : "crit-box");
+  const dtInicio = res["Data Inicio"] || res["Data Início"] || "—";
+  const dtFim = res["Data Termino Previsto"] || res["Data Término Previsto"] || "—";
+  const pctGeral = Math.round(toPct(res["% Concluido Geral"]||res["% Concluído Geral"]));
+
+  // Monta o HTML
+  let html = '<section class="hero">' +
+    '<div>' +
+    '<h2>' + name + '</h2>' +
+    '<p class="hero-meta">Patrocinador: ' + (res["Patrocinador"]||res["Líder"]||"—") + ' - Lider: ' + (res["Lider"]||res["Líder"]||"—") + '</p>' +
+    '<p class="hero-dates">Inicio: ' + dtInicio + ' | Termino previsto: ' + dtFim + '</p>' +
+    '</div>' +
+    '<div class="hero-stats">' +
+    '<div class="hero-stat"><div class="num">' + (res.IDP||"—") + '</div><div class="label">IDP Projeto</div></div>' +
+    '<div class="hero-stat"><div class="num">' + pctGeral + '%</div><div class="label">% Concluido</div></div>' +
+    '<div class="hero-stat"><div class="num"><span class="badge ' + sc(res["Status Geral"]) + '" style="font-size:11px">' + (res["Status Geral"]||"—") + '</span></div><div class="label">Status</div></div>' +
+    '<div class="hero-stat"><div class="num">' + risAbertos + '</div><div class="label">Riscos abertos</div></div>' +
+    '</div></section>' +
+    '<div class="grid">';
+
+  // Custo
+  html += '<div class="card span-6"><h3>Custo</h3><div class="kpi-strip">' +
+    '<div class="kpi-box"><div class="kv">' + (cusPlaj ? fmtBRL(cusPlaj) : "—") + '</div><div class="kl">Planejado</div></div>' +
+    '<div class="kpi-box"><div class="kv">' + (cusReal ? fmtBRL(cusReal) : "—") + '</div><div class="kl">Realizado</div></div>' +
+    '<div class="kpi-box ' + desvCls + '"><div class="kv">' + (cusPlaj||cusReal ? fmtBRL(cusDesv) : "—") + '</div><div class="kl">Desvio</div></div>' +
+    '<div class="kpi-box ' + idcCls + '"><div class="kv">' + idc + '</div><div class="kl">IDC</div></div>' +
+    '</div>' + (cusUlt["Mes Referencia"]||cusUlt["Mês Referência"] ? '<p style="font-size:10.5px;color:var(--muted);margin:8px 0 0">Ref: ' + (cusUlt["Mes Referencia"]||cusUlt["Mês Referência"]) + '</p>' : '') +
+    '</div>';
+
+  // Prazo
+  html += '<div class="card span-6"><h3>Prazo</h3><div class="kpi-strip">' +
+    '<div class="kpi-box"><div class="kv">' + prazPlan + '</div><div class="kl">Planejado (dias)</div></div>' +
+    '<div class="kpi-box"><div class="kv">' + prazPrev + '</div><div class="kl">Previsto (dias)</div></div>' +
+    '<div class="kpi-box ' + idpCls + '"><div class="kv">' + idpPrazo + '</div><div class="kl">IDP Prazo</div></div>' +
+    '<div class="kpi-box"><div class="kv">' + pctGeral + '%</div><div class="kl">Progresso</div></div>' +
+    '</div></div>';
+
+  // Atividades por mes
+  html += '<div class="card span-6"><h3>Atividades por Mes</h3>';
+  if (actRows.length) {
+    actRows.forEach(function(a) {
+      const pctBar = a.total ? Math.round((a.realizadas/a.total)*100) : 0;
+      html += '<div class="act-row">' +
+        '<span class="act-label">' + a.m + '</span>' +
+        '<div class="act-bar-wrap"><div class="act-bar" style="width:' + pctBar + '%"></div></div>' +
+        '<span class="act-val">' + a.realizadas + '/' + a.total + '</span>' +
+        '</div>';
+    });
+    html += '<p style="font-size:10.5px;color:var(--muted);margin:6px 0 0">Realizadas / Previstas no mes</p>';
+  } else {
+    html += '<div class="empty">Preencha "Mes Referencia" no Cronograma.</div>';
+  }
+  html += '</div>';
+
+  // Grafico status atividades
+  html += '<div class="card span-6"><h3>Status das Atividades</h3><canvas id="chart-' + toId(name) + '" height="200"></canvas></div>';
+
+  // Cronograma
+  html += '<div class="card span-12"><h3>Cronograma</h3>' +
+    '<table><thead><tr><th>Atividade</th><th>Mes Ref.</th><th>Status</th><th>Progresso</th><th>Responsavel</th></tr></thead><tbody>';
+  if (cron.length) {
+    cron.forEach(function(r) {
+      const p2 = Math.round(toPct(r["% Concluido"]||r["% Concluído"]));
+      html += '<tr><td>' + (r.Atividade||"") + '</td><td>' + (getMes(r)||"—") + '</td>' +
+        '<td><span class="badge ' + sc(r.Status) + '">' + (r.Status||"—") + '</span></td>' +
+        '<td><div class="progress-bar"><div class="progress-fill" style="width:' + p2 + '%"></div></div></td>' +
+        '<td>' + (r.Responsavel||r["Responsável"]||"—") + '</td></tr>';
+    });
+  } else { html += '<tr><td colspan="5" class="empty">Sem dados.</td></tr>'; }
+  html += '</tbody></table></div>';
+
+  // Indicadores
+  html += '<div class="card span-6"><h3>Indicadores x Metas</h3>';
+  if (ind.length) {
+    ind.forEach(function(r) {
+      const meta = parseFloat(r.Meta)||0;
+      const atual = parseFloat((r["Valor Atual"]||"0").replace(",","."))||0;
+      const p3 = meta ? Math.min(100, Math.round((atual/meta)*100)) : 0;
+      html += '<div class="kpi-card">' +
+        '<div class="kpi-top"><span class="kpi-name">' + (r.Indicador||"") + '</span><span class="badge ' + sc(r.Status) + '">' + (r.Status||"—") + '</span></div>' +
+        '<div class="kpi-values">Atual: <b>' + (r["Valor Atual"]||"—") + '</b> ' + (r.Unidade||"") + ' - Meta: <b>' + (r.Meta||"—") + '</b> ' + (r.Unidade||"") + '</div>' +
+        '<div class="progress-bar"><div class="progress-fill" style="width:' + p3 + '%"></div></div>' +
+        '</div>';
+    });
+  } else { html += '<div class="empty">Sem dados.</div>'; }
+  html += '</div>';
+
+  // Riscos
+  html += '<div class="card span-6"><h3>Riscos</h3>' +
+    '<table><thead><tr><th>Risco</th><th>Severidade</th><th>Status</th></tr></thead><tbody>';
+  if (ris.length) {
+    ris.forEach(function(r) {
+      html += '<tr><td>' + (r.Risco||"") + '</td>' +
+        '<td><span class="badge ' + sc(r.Severidade) + '">' + (r.Severidade||"—") + '</span></td>' +
+        '<td><span class="badge ' + sc(r.Status) + '">' + (r.Status||"—") + '</span></td></tr>';
+    });
+  } else { html += '<tr><td colspan="3" class="empty">Sem dados.</td></tr>'; }
+  html += '</tbody></table></div>';
+
+  // Pontos de atencao
+  html += '<div class="card span-12"><h3>Pontos de Atencao</h3>' +
+    '<table><thead><tr><th>Ponto de Atencao</th><th>Descricao</th><th>Prioridade</th><th>Responsavel</th><th>Prazo</th><th>Status</th></tr></thead><tbody>';
+  if (pts.length) {
+    pts.forEach(function(x) {
+      html += '<tr><td><b>' + (x["Ponto de Atencao"]||x["Ponto de Atenção"]||"") + '</b></td>' +
+        '<td>' + (x.Descricao||x["Descrição"]||"") + '</td>' +
+        '<td><span class="badge ' + sc(x.Prioridade) + '">' + (x.Prioridade||"—") + '</span></td>' +
+        '<td>' + (x.Responsavel||x["Responsável"]||"—") + '</td><td>' + (x.Prazo||"—") + '</td>' +
+        '<td><span class="badge ' + sc(x.Status) + '">' + (x.Status||"—") + '</span></td></tr>';
+    });
+  } else { html += '<tr><td colspan="6" class="empty">Sem dados.</td></tr>'; }
+  html += '</tbody></table></div>';
+
+  // Decisoes
+  html += '<div class="card span-12"><h3>Pedidos de Decisao</h3>' +
+    '<table><thead><tr><th>Decisao Solicitada</th><th>Descricao</th><th>Solicitante</th><th>Decisor</th><th>Prazo</th><th>Status</th><th>Decisao Tomada</th></tr></thead><tbody>';
+  if (dec.length) {
+    dec.forEach(function(d) {
+      html += '<tr><td><b>' + (d["Decisao Solicitada"]||d["Decisão Solicitada"]||"") + '</b></td>' +
+        '<td>' + (d.Descricao||d["Descrição"]||"") + '</td>' +
+        '<td>' + (d.Solicitante||"—") + '</td><td>' + (d.Decisor||"—") + '</td><td>' + (d.Prazo||"—") + '</td>' +
+        '<td><span class="badge ' + sc(d.Status) + '">' + (d.Status||"—") + '</span></td>' +
+        '<td>' + (d["Decisao Tomada"]||d["Decisão Tomada"]||"—") + '</td></tr>';
+    });
+  } else { html += '<tr><td colspan="7" class="empty">Sem dados.</td></tr>'; }
+  html += '</tbody></table></div>';
+
+  // Stakeholders
+  html += '<div class="card span-12"><h3>Stakeholders</h3>' +
+    '<table><thead><tr><th>Nome</th><th>Cargo</th><th>Area</th><th>Papel no Projeto</th></tr></thead><tbody>';
+  if (sth.length) {
+    sth.forEach(function(r) {
+      html += '<tr><td>' + (r.Nome||"—") + '</td><td>' + (r.Cargo||"") + '</td>' +
+        '<td>' + (r.Area||r["Área"]||"—") + '</td><td>' + (r["Papel no Projeto"]||"") + '</td></tr>';
+    });
+  } else { html += '<tr><td colspan="4" class="empty">Sem dados.</td></tr>'; }
+  html += '</tbody></table></div>';
+
+  html += '</div>'; // fecha .grid
+  el.innerHTML = html;
+
+  // Grafico
   const counts = {};
-  cronograma.forEach(r=>{ const s=r.Status||"Não definido"; counts[s]=(counts[s]||0)+1; });
-  const colors = {"Concluído":"#2E7D32","Em andamento":"#B8860B","Não iniciado":"#9A9A9A","Atrasado":"#C00000"};
-  const ctx = document.getElementById(`chart-${name.replace(/\s+/g,"_")}`);
-  if(ctx){
-    if(charts[name]) charts[name].destroy();
+  cron.forEach(function(r) { const s = r.Status||"Nao definido"; counts[s]=(counts[s]||0)+1; });
+  const colors = {"Concluido":"#2E7D32","Concluído":"#2E7D32","Em andamento":"#B8860B","Nao iniciado":"#9A9A9A","Não iniciado":"#9A9A9A","Atrasado":"#C00000"};
+  const ctx = document.getElementById("chart-" + toId(name));
+  if (ctx) {
+    if (charts[name]) charts[name].destroy();
     charts[name] = new Chart(ctx, {
       type:"doughnut",
-      data:{ labels:Object.keys(counts), datasets:[{ data:Object.values(counts), backgroundColor:Object.keys(counts).map(l=>colors[l]||"#8C0000") }]},
-      options:{ plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } }, cutout:"62%" }
+      data:{labels:Object.keys(counts),datasets:[{data:Object.values(counts),backgroundColor:Object.keys(counts).map(function(l){return colors[l]||"#8C0000";})}]},
+      options:{plugins:{legend:{position:"bottom",labels:{font:{size:10}}}},cutout:"62%"}
     });
   }
 }
 
-function showToast(msg){
+function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 2500);
+  setTimeout(function() { t.classList.remove("show"); }, 2800);
 }
 
 loadAll();
-if(AUTO_REFRESH_MINUTES > 0){ setInterval(loadAll, AUTO_REFRESH_MINUTES * 60 * 1000); }
+if (AUTO_REFRESH_MINUTES > 0) { setInterval(loadAll, AUTO_REFRESH_MINUTES * 60 * 1000); }
 </script>
-
 </body>
 </html>
+
